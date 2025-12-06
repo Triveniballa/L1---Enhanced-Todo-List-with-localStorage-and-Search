@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Todo List</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f6f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+        }
+        #taskInput, #searchInput {
+            width: 100%;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            border: none;
+            background: #2196f3;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .task {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+        .btn-delete {
+            background: #e53935;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+        .btn-complete {
+            background: #4caf50;
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Enhanced Todo List</h2>
+
+    <input type="text" id="taskInput" placeholder="Enter a task">
+    <button id="addBtn">Add Task</button>
+
+    <input type="text" id="searchInput" placeholder="Search tasks...">
+
+    <div id="taskList"></div>
+</div>
+
+<script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    const taskInput = document.getElementById("taskInput");
+    const searchInput = document.getElementById("searchInput");
+    const taskList = document.getElementById("taskList");
+
+    function saveTasks() {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function displayTasks() {
+        taskList.innerHTML = "";
+        const searchText = searchInput.value.toLowerCase();
+
+        tasks
+            .filter(task => task.text.toLowerCase().includes(searchText))
+            .forEach(task => {
+                const div = document.createElement("div");
+                div.className = "task";
+
+                const taskName = document.createElement("span");
+                taskName.textContent = task.text;
+                if (task.completed) taskName.classList.add("completed");
+
+                const completeBtn = document.createElement("button");
+                completeBtn.textContent = "✔";
+                completeBtn.className = "btn-complete";
+                completeBtn.onclick = () => toggleTask(task.id);
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "X";
+                deleteBtn.className = "btn-delete";
+                deleteBtn.onclick = () => deleteTask(task.id);
+
+                div.appendChild(taskName);
+                div.appendChild(completeBtn);
+                div.appendChild(deleteBtn);
+
+                taskList.appendChild(div);
+            });
+    }
+
+    document.getElementById("addBtn").addEventListener("click", () => {
+        const text = taskInput.value.trim();
+        if (text === "") return;
+
+        const newTask = {
+            id: Date.now(),
+            text: text,
+            completed: false
+        };
+
+        tasks.push(newTask);
+        saveTasks();
+        displayTasks();
+        taskInput.value = "";
+    });
+
+    function toggleTask(id) {
+        tasks = tasks.map(task =>
+            task.id === id ? {...task, completed: !task.completed} : task
+        );
+        saveTasks();
+        displayTasks();
+    }
+
+    function deleteTask(id) {
+        tasks = tasks.filter(task => task.id !== id);
+        saveTasks();
+        displayTasks();
+    }
+
+    searchInput.addEventListener("input", displayTasks);
+
+    displayTasks();
+</script>
+
+</body>
+</html>
